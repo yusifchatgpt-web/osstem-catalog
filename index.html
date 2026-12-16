@@ -333,6 +333,9 @@ i.pl.pl-M{background:var(--plM-i)}i.pl.pl-R{background:var(--plR-i)}i.pl.pl-W{ba
 .mx{background:linear-gradient(135deg,#3B5BFF,#9B3BFF);color:#fff}
 .cp{background:var(--sunk);color:var(--ink)}
 pre.msg{white-space:pre-wrap;font:400 12.5px/1.55 var(--mono);background:var(--sunk);border-radius:12px;padding:14px;margin:0;user-select:all;overflow-x:auto}
+.warn{display:grid;gap:4px;background:#FFF4DC;border:1.5px solid #E8C777;border-radius:14px;padding:14px 16px;color:#4A3600;font-size:15px;line-height:1.45}
+.warn b{font-size:17px;color:#3A2A00}
+.sent-note{margin:12px 0 0;padding:12px 14px;border-radius:12px;background:var(--ok-soft);color:var(--ok);font-weight:600;font-size:14.5px;line-height:1.4}
 .ok-ic{width:60px;height:60px;border-radius:50%;background:var(--ok-soft);color:var(--ok);display:grid;place-items:center;margin-top:10px}
 .lead{color:var(--muted);margin-top:8px}
 .pdn{position:fixed;left:0;right:0;bottom:0;z-index:45;padding:0 max(12px,env(safe-area-inset-right,0px)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));animation:up .3s cubic-bezier(.2,.8,.2,1)}
@@ -562,7 +565,7 @@ html.rgp-open,html.rgp-open body{overflow:hidden}
         <ol class="how">
           <li>Найдите позицию через поиск или разделы. Артикул из прайса тоже подходит.</li>
           <li>Выберите размер: для имплантов сначала диаметр, потом длину. Артикул подставится сам.</li>
-          <li>Добавьте всё нужное в корзину, укажите организацию (ООО или ИП) и телефон и отправьте заявку. Мы свяжемся с вами и всё уточним.</li>
+          <li>Добавьте всё нужное в корзину, укажите организацию (ООО или ИП) и телефон. Каталог соберёт текст заявки, а вы отправите его в офис через мессенджер. После этого мы свяжемся с вами и всё уточним.</li>
         </ol>
       </div>
       <div class="card">
@@ -744,6 +747,8 @@ function renderManager(){
   $("#toCat").onclick = () => scrollToEl($("#sysSec"));
   const ch=$("#chReg"); if (ch) ch.onclick = showRegionPicker;
 }
+const motion = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+function scrollToEl(el){ if (!el) return; const top = el.getBoundingClientRect().top + scrollY - ($("#top") ? $("#top").offsetHeight : 0) - 12; scrollTo({top: Math.max(0, top), behavior: motion()}); }
 function showRegionPicker(){
   const el=document.createElement("div"); el.className="rgp"; el.setAttribute("role","dialog"); el.setAttribute("aria-modal","true"); el.setAttribute("aria-label","Выбор региона");
   el.innerHTML=`<div class="rgp-in">
@@ -1155,9 +1160,9 @@ function openCart(){
       <div class="field"><label for="fCity">${esc(RG.cityLabel)}</label><div class="sel"><select id="fCity">${CITIES.map(c=>`<option${c===form.city?" selected":""}>${esc(c)}</option>`).join("")}</select></div></div>
       <div class="field"><label for="fComment">Комментарий</label><textarea id="fComment" placeholder="Сроки, позиции не из каталога, удобное время для звонка">${esc(form.comment)}</textarea></div>
       <div class="mgr-line"><span class="ava">${M?esc(M.name[0]):"DM"}</span><span>${M?`Ваш персональный менеджер: <b>${esc(M.name)}</b> · `:"Офис: "}${esc(RG.name)}</span></div>
-      <p class="pd">Нажимая «Отправить заявку», вы даёте <a href="consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и соглашаетесь с <a href="policy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>.</p>
+      <p class="pd">Нажимая «Перейти к отправке», вы даёте <a href="consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и соглашаетесь с <a href="policy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>.</p>
     </form>`,
-    foot:`<div class="foot-sum"><span id="fcnt"></span><b class="num" id="ftot"></b></div><button class="big ft" type="submit" form="f">Отправить заявку</button>`});
+    foot:`<div class="foot-sum"><span id="fcnt"></span><b class="num" id="ftot"></b></div><button class="big ft" type="submit" form="f">Перейти к отправке</button>`});
   const drawLines = () => {
     if (!cart.length){ openCart(); return; }
     $("#lines").innerHTML = cart.map((it,i)=>{const p=byId[it.id];return `<div class="line"><span class="tph" data-open="${it.id}">${p.img?`<img src="${p.img}" alt="">`:""}</span><div><b data-open="${it.id}">${esc(p.t)}</b><small>${esc([it.label,it.code].filter(Boolean).join(" · "))}</small><small class="num">${rub(it.price)} × ${it.qty} = ${rub((it.price||0)*it.qty)}</small><button type="button" class="ln-del" data-x="${i}">Удалить</button></div>
@@ -1214,28 +1219,38 @@ function openSend(){
   const msg=buildMessage();
   const wa = INBOX.whatsapp ? `https://wa.me/${digits(INBOX.whatsapp)}?text=${encodeURIComponent(msg)}` : "";
   const tg = (!INBOX.max && INBOX.telegram) ? `https://t.me/${INBOX.telegram.replace("@","")}` : "";
+  const canShare = typeof navigator.share === "function";
+  const direct = INBOX.max || wa || tg;
+  const who = M && M.phone ? `менеджеру ${esc(M.name)} (${esc(M.phone)})` : "";
   page({title:"Отправка заявки", cartBtn:false, showBar:false, body:`
-    <div class="ok-ic">${I.check}</div>
-    <h2 style="margin-top:14px">Заявка собрана</h2>
-    <p class="lead">Осталось отправить её в Dental Market. Текст уже готов: в нём ваши контакты и состав заказа.</p>
-    ${INBOX.max?`<ol class="how" style="margin-top:16px">
-      <li>Нажмите кнопку ниже: текст скопируется, откроется чат офиса.</li>
-      <li>В чате нажмите «Вставить» и отправьте сообщение.</li>
-    </ol>`:""}
+    <div class="warn" role="status"><b>Заявка ещё не отправлена</b><span>Каталог только собирает текст заявки. Чтобы мы её получили, отправьте этот текст в офис Dental Market (${esc(RG.name)}).</span></div>
+    <h2 style="margin-top:20px">Как отправить</h2>
+    <ol class="how" style="margin-top:12px">
+      ${INBOX.max?`<li><span>Нажмите «Открыть чат офиса в MAX». Текст заявки скопируется сам, добавлять номер в контакты не нужно.</span></li>
+      <li><span>В открывшемся чате вставьте текст в поле сообщения и нажмите «Отправить».</span></li>`
+      : wa?`<li><span>Нажмите «Открыть чат офиса в WhatsApp»: текст заявки уже будет в сообщении.</span></li><li><span>Нажмите «Отправить» в WhatsApp.</span></li>`
+      : `<li><span>Нажмите «${canShare?"Отправить через мессенджер":"Скопировать текст заявки"}».</span></li>
+      <li><span>Отправьте текст в офис${INBOX.phone?` по номеру <b class="num">${esc(INBOX.phone)}</b>`:""}${who?` или ${who}`:""}. Можно просто позвонить и продиктовать заказ.</span></li>`}
+    </ol>
     <div class="sendlist">
-      ${INBOX.max?`<a class="mx" id="maxBtn" href="${INBOX.max}" target="_blank" rel="noopener">${I.chat}Отправить в офис через MAX</a>`:""}
-      ${wa?`<a class="wa" href="${wa}" target="_blank" rel="noopener">${I.chat}Отправить в WhatsApp</a>`:""}
-      ${tg?`<a class="tg" id="tgBtn" href="${tg}" target="_blank" rel="noopener">Отправить в Telegram</a>`:""}
-      <button class="cp" type="button" id="cp">Скопировать текст</button>
+      ${INBOX.max?`<a class="mx" id="maxBtn" href="${INBOX.max}" target="_blank" rel="noopener">${I.chat}Открыть чат офиса в MAX</a>`:""}
+      ${wa?`<a class="wa" href="${wa}" target="_blank" rel="noopener">${I.chat}Открыть чат офиса в WhatsApp</a>`:""}
+      ${tg?`<a class="tg" id="tgBtn" href="${tg}" target="_blank" rel="noopener">Открыть чат офиса в Telegram</a>`:""}
+      ${canShare?`<button class="${direct?"cp":"mx"}" type="button" id="shareBtn">${I.chat}Отправить через ${direct?"другой ":""}мессенджер</button>`:""}
+      <button class="cp" type="button" id="cp">Скопировать текст заявки</button>
+      ${INBOX.phone?`<a class="cp" href="tel:+${digits(INBOX.phone)}">${I.phone}Позвонить в офис: ${esc(INBOX.phone)}</a>`:""}
     </div>
-    ${!INBOX.max&&!wa&&!tg?`<p class="hint" style="margin-top:12px">Скопируйте текст и отправьте его ${M&&M.max?`<a href="${M.max}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">менеджеру ${esc(M.name)} в MAX</a>`:M?`менеджеру ${esc(M.name)}`:"в офис Dental Market"}${INBOX.phone?` или позвоните: ${esc(INBOX.phone)}`:""}.</p>`:""}
+    <p class="sent-note" id="sentNote" hidden></p>
     <div class="lbl">Текст заявки</div>
     <pre class="msg" id="msg">${esc(msg)}</pre>
     <button class="ghost" type="button" id="editReq">← Вернуться в корзину</button>
-    <button class="ghost" type="button" id="newReq">Заявка отправлена — очистить корзину</button>`});
-  $("#cp").onclick=e=>copyText(msg,e.currentTarget);
-  if (tg) $("#tgBtn").addEventListener("click",()=>copyText(msg));
-  if (INBOX.max) $("#maxBtn").addEventListener("click",()=>copyText(msg));
+    <button class="ghost" type="button" id="newReq">Я отправил заявку — очистить корзину</button>`});
+  const note = t => { const n=$("#sentNote"); n.textContent=t; n.hidden=false; };
+  const copied = async () => { const ok = await copyText(msg); note(ok ? "Текст заявки скопирован. Вставьте его в чат и отправьте сообщение." : "Не получилось скопировать автоматически: выделите текст заявки ниже и скопируйте его вручную."); };
+  $("#cp").onclick=async e=>{ const ok=await copyText(msg,e.currentTarget); note(ok ? "Текст заявки скопирован. Отправьте его в офис: заявка уходит только после вашего сообщения." : "Текст заявки выделен ниже: скопируйте его и отправьте в офис."); };
+  if (tg) $("#tgBtn").addEventListener("click",copied);
+  if (INBOX.max) $("#maxBtn").addEventListener("click",copied);
+  if (canShare) $("#shareBtn").onclick=async()=>{ try{ await navigator.share({text:msg}); note("Если вы отправили сообщение в офис, заявка у нас. Корзину можно очистить кнопкой ниже."); }catch(e){} };
   $("#editReq").onclick=goBack;
   $("#newReq").onclick=()=>{ cart=[]; form.comment=""; save(); renderBar(); goHome(()=>toast("Корзина очищена")); };
 }
