@@ -1227,13 +1227,14 @@ function openSend(){
     <div class="warn" role="status"><b>Заявка ещё не отправлена</b><span>Каталог только собирает текст заявки. Чтобы мы её получили, отправьте этот текст в офис Dental Market (${esc(RG.name)}).</span></div>
     <h2 style="margin-top:20px">Как отправить</h2>
     <ol class="how" style="margin-top:12px">
-      <li><span>Нажмите «Отправить в MAX». Откроется MAX, текст заявки уже будет в сообщении.</span></li>
-      <li><span>Выберите чат ${INBOX.max?"офиса Dental Market":`офиса${INBOX.phone?` (<b class="num">${esc(INBOX.phone)}</b>)`:""}${M?` или чат менеджера (${esc(M.name)})`:""}`} и нажмите «Отправить».</span></li>
-      ${INBOX.max?`<li><span>Если чата с офисом у вас ещё нет, сначала нажмите «Открыть чат офиса в MAX», а потом вернитесь сюда.</span></li>`:""}
+      ${INBOX.max?`<li><span>Нажмите «Открыть чат офиса в MAX». Сразу откроется чат офиса Dental Market, текст заявки уже скопирован.</span></li>
+      <li><span>Нажмите на поле сообщения, выберите «Вставить» и отправьте.</span></li>`
+      :`<li><span>Нажмите «Отправить в MAX». Откроется MAX, текст заявки уже будет в сообщении.</span></li>
+      <li><span>Выберите чат офиса${INBOX.phone?` (<b class="num">${esc(INBOX.phone)}</b>)`:""}${M?` или чат менеджера (${esc(M.name)})`:""} и нажмите «Отправить».</span></li>`}
     </ol>
     <div class="sendlist">
-      <a class="mx" id="mxShare" href="${mxShare}" target="_blank" rel="noopener">${I.chat}Отправить в MAX</a>
-      ${INBOX.max?`<a class="cp" id="maxBtn" href="${INBOX.max}" target="_blank" rel="noopener">Открыть чат офиса в MAX</a>`:""}
+      ${INBOX.max?`<a class="mx" id="maxBtn" href="${INBOX.max}" target="_blank" rel="noopener">${I.chat}Открыть чат офиса в MAX</a>`:""}
+      <a class="${INBOX.max?"cp":"mx"}" id="mxShare" href="${mxShare}" target="_blank" rel="noopener">${INBOX.max?"Отправить в MAX с готовым текстом (выбрать чат)":I.chat+"Отправить в MAX"}</a>
       ${wa?`<a class="wa" href="${wa}" target="_blank" rel="noopener">${I.chat}Открыть чат офиса в WhatsApp</a>`:""}
       ${tg?`<a class="tg" id="tgBtn" href="${tg}" target="_blank" rel="noopener">Открыть чат офиса в Telegram</a>`:""}
       ${canShare?`<button class="cp" type="button" id="shareBtn">Отправить через другой мессенджер</button>`:""}
