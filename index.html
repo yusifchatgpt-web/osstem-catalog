@@ -1220,23 +1220,23 @@ function openSend(){
   const wa = INBOX.whatsapp ? `https://wa.me/${digits(INBOX.whatsapp)}?text=${encodeURIComponent(msg)}` : "";
   const tg = (!INBOX.max && INBOX.telegram) ? `https://t.me/${INBOX.telegram.replace("@","")}` : "";
   const canShare = typeof navigator.share === "function";
+  const mxShare = "https://max.ru/:share?text=" + encodeURIComponent(msg);
   const direct = INBOX.max || wa || tg;
   const who = M && M.phone ? `менеджеру ${esc(M.name)} (${esc(M.phone)})` : "";
   page({title:"Отправка заявки", cartBtn:false, showBar:false, body:`
     <div class="warn" role="status"><b>Заявка ещё не отправлена</b><span>Каталог только собирает текст заявки. Чтобы мы её получили, отправьте этот текст в офис Dental Market (${esc(RG.name)}).</span></div>
     <h2 style="margin-top:20px">Как отправить</h2>
     <ol class="how" style="margin-top:12px">
-      ${INBOX.max?`<li><span>Нажмите «Открыть чат офиса в MAX». Текст заявки скопируется сам, добавлять номер в контакты не нужно.</span></li>
-      <li><span>В открывшемся чате вставьте текст в поле сообщения и нажмите «Отправить».</span></li>`
-      : wa?`<li><span>Нажмите «Открыть чат офиса в WhatsApp»: текст заявки уже будет в сообщении.</span></li><li><span>Нажмите «Отправить» в WhatsApp.</span></li>`
-      : `<li><span>Нажмите «${canShare?"Отправить через мессенджер":"Скопировать текст заявки"}».</span></li>
-      <li><span>Отправьте текст в офис${INBOX.phone?` по номеру <b class="num">${esc(INBOX.phone)}</b>`:""}${who?` или ${who}`:""}. Можно просто позвонить и продиктовать заказ.</span></li>`}
+      <li><span>Нажмите «Отправить в MAX». Откроется MAX, текст заявки уже будет в сообщении.</span></li>
+      <li><span>Выберите чат ${INBOX.max?"офиса Dental Market":`офиса${INBOX.phone?` (<b class="num">${esc(INBOX.phone)}</b>)`:""}${M?` или чат менеджера (${esc(M.name)})`:""}`} и нажмите «Отправить».</span></li>
+      ${INBOX.max?`<li><span>Если чата с офисом у вас ещё нет, сначала нажмите «Открыть чат офиса в MAX», а потом вернитесь сюда.</span></li>`:""}
     </ol>
     <div class="sendlist">
-      ${INBOX.max?`<a class="mx" id="maxBtn" href="${INBOX.max}" target="_blank" rel="noopener">${I.chat}Открыть чат офиса в MAX</a>`:""}
+      <a class="mx" id="mxShare" href="${mxShare}" target="_blank" rel="noopener">${I.chat}Отправить в MAX</a>
+      ${INBOX.max?`<a class="cp" id="maxBtn" href="${INBOX.max}" target="_blank" rel="noopener">Открыть чат офиса в MAX</a>`:""}
       ${wa?`<a class="wa" href="${wa}" target="_blank" rel="noopener">${I.chat}Открыть чат офиса в WhatsApp</a>`:""}
       ${tg?`<a class="tg" id="tgBtn" href="${tg}" target="_blank" rel="noopener">Открыть чат офиса в Telegram</a>`:""}
-      ${canShare?`<button class="${direct?"cp":"mx"}" type="button" id="shareBtn">${I.chat}Отправить через ${direct?"другой ":""}мессенджер</button>`:""}
+      ${canShare?`<button class="cp" type="button" id="shareBtn">Отправить через другой мессенджер</button>`:""}
       <button class="cp" type="button" id="cp">Скопировать текст заявки</button>
       ${INBOX.phone?`<a class="cp" href="tel:+${digits(INBOX.phone)}">${I.phone}Позвонить в офис: ${esc(INBOX.phone)}</a>`:""}
     </div>
@@ -1250,6 +1250,7 @@ function openSend(){
   $("#cp").onclick=async e=>{ const ok=await copyText(msg,e.currentTarget); note(ok ? "Текст заявки скопирован. Отправьте его в офис: заявка уходит только после вашего сообщения." : "Текст заявки выделен ниже: скопируйте его и отправьте в офис."); };
   if (tg) $("#tgBtn").addEventListener("click",copied);
   if (INBOX.max) $("#maxBtn").addEventListener("click",copied);
+  $("#mxShare").addEventListener("click",async()=>{ await copyText(msg); note("В MAX выберите чат офиса и нажмите «Отправить». Заявка уйдёт только после этого. Текст на всякий случай скопирован."); });
   if (canShare) $("#shareBtn").onclick=async()=>{ try{ await navigator.share({text:msg}); note("Если вы отправили сообщение в офис, заявка у нас. Корзину можно очистить кнопкой ниже."); }catch(e){} };
   $("#editReq").onclick=goBack;
   $("#newReq").onclick=()=>{ cart=[]; form.comment=""; save(); renderBar(); goHome(()=>toast("Корзина очищена")); };
