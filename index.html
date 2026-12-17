@@ -878,7 +878,7 @@ function route(){
   else if (/^p\d+$/.test(h) && byId[+h.slice(1)]) openProduct(+h.slice(1));
   else if (h==="s") openSearch();
   else if (h==="cart") openCart();
-  else if (h==="send") { if (!cart.length) { nav("cart",{replace:true}); return; } openSend(); }
+  else if (h==="send") { if (!cart.length || !sendFailed) { nav("cart",{replace:true}); return; } openSend(); }
   else if (h==="sent") { if (!lastSent) { nav("",{replace:true}); return; } openSent(); }
   else if (h==="help") openHelp();
   else { nav("",{replace:true}); return; }
