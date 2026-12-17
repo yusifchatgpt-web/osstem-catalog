@@ -565,7 +565,7 @@ html.rgp-open,html.rgp-open body{overflow:hidden}
         <ol class="how">
           <li>Найдите позицию через поиск или разделы. Артикул из прайса тоже подходит.</li>
           <li>Выберите размер: для имплантов сначала диаметр, потом длину. Артикул подставится сам.</li>
-          <li>Добавьте всё нужное в корзину, укажите организацию (ООО или ИП) и телефон. Каталог соберёт текст заявки, а вы отправите его в офис через мессенджер. После этого мы свяжемся с вами и всё уточним.</li>
+          <li>Добавьте всё нужное в корзину, укажите организацию (ООО или ИП) и телефон и нажмите «Отправить заявку». Заявка придёт в офис Dental Market вашего региона, мы свяжемся с вами и всё уточним.</li>
         </ol>
       </div>
       <div class="card">
@@ -634,7 +634,7 @@ html.rgp-open,html.rgp-open body{overflow:hidden}
 <div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button type="button" id="toastA"></button></div>
 <div class="pdn" id="pdn" hidden role="dialog" aria-live="polite" aria-label="Уведомление о персональных данных"><div class="pdn-in">
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
-  <p>Каталог не использует cookies и аналитику. Корзина хранится только на вашем устройстве. Контакты, которые вы укажете в заявке, обрабатываются в соответствии с <a href="policy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>.</p>
+  <p>Каталог не использует cookies и аналитику. Корзина хранится только на вашем устройстве. Контакты, которые вы укажете в заявке, передаются в офис Dental Market и обрабатываются в соответствии с <a href="policy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>.</p>
   <button type="button" id="pdnOk">Понятно</button></div></div>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Фото товара"><div class="lb-top"><b id="lbT"></b><button class="x" type="button" id="lbX" aria-label="Закрыть фото"></button></div><div class="lb-stage" id="lbS"><img id="lbI" alt=""></div><div class="lb-bot"><button type="button" id="lbZ" aria-pressed="false">Увеличить ×2</button></div></div>
 
@@ -721,6 +721,7 @@ function pickManager(){
   return {key:"", reg:""};
 }
 const PICK = pickManager(), MK = PICK.key, M = MANAGERS[MK] || null;
+const ORDER_API = "https://api.dm-osstem.su/order.php";   // обработчик заявок: пересылает заявку в Telegram-чат офиса региона
 const NEED_REGION = !PICK.reg, RK = PICK.reg || "rostov", RG = REGIONS[RK], INBOX = RG.inbox;
 const digits = s => String(s||"").replace(/\D/g,"");
 
@@ -882,6 +883,7 @@ function route(){
   else if (h==="s") openSearch();
   else if (h==="cart") openCart();
   else if (h==="send") { if (!cart.length) { nav("cart",{replace:true}); return; } openSend(); }
+  else if (h==="sent") { if (!lastSent) { nav("",{replace:true}); return; } openSent(); }
   else if (h==="help") openHelp();
   else { nav("",{replace:true}); return; }
   const pg=$("#pg");
@@ -1160,9 +1162,9 @@ function openCart(){
       <div class="field"><label for="fCity">${esc(RG.cityLabel)}</label><div class="sel"><select id="fCity">${CITIES.map(c=>`<option${c===form.city?" selected":""}>${esc(c)}</option>`).join("")}</select></div></div>
       <div class="field"><label for="fComment">Комментарий</label><textarea id="fComment" placeholder="Сроки, позиции не из каталога, удобное время для звонка">${esc(form.comment)}</textarea></div>
       <div class="mgr-line"><span class="ava">${M?esc(M.name[0]):"DM"}</span><span>${M?`Ваш персональный менеджер: <b>${esc(M.name)}</b> · `:"Офис: "}${esc(RG.name)}</span></div>
-      <p class="pd">Нажимая «Перейти к отправке», вы даёте <a href="consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и соглашаетесь с <a href="policy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>.</p>
+      <p class="pd">Нажимая «Отправить заявку», вы даёте <a href="consent.html" target="_blank" rel="noopener">согласие на обработку персональных данных</a> и соглашаетесь с <a href="policy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>.</p>
     </form>`,
-    foot:`<div class="foot-sum"><span id="fcnt"></span><b class="num" id="ftot"></b></div><button class="big ft" type="submit" form="f">Перейти к отправке</button>`});
+    foot:`<div class="foot-sum"><span id="fcnt"></span><b class="num" id="ftot"></b></div><button class="big ft" type="submit" form="f">Отправить заявку</button>`});
   const drawLines = () => {
     if (!cart.length){ openCart(); return; }
     $("#lines").innerHTML = cart.map((it,i)=>{const p=byId[it.id];return `<div class="line"><span class="tph" data-open="${it.id}">${p.img?`<img src="${p.img}" alt="">`:""}</span><div><b data-open="${it.id}">${esc(p.t)}</b><small>${esc([it.label,it.code].filter(Boolean).join(" · "))}</small><small class="num">${rub(it.price)} × ${it.qty} = ${rub((it.price||0)*it.qty)}</small><button type="button" class="ln-del" data-x="${i}">Удалить</button></div>
@@ -1197,8 +1199,20 @@ function openCart(){
     const badC=!form.clinic.trim(), badP=natPhone(form.phone).length!==10;
     $("#fClinic").classList.toggle("bad",badC); $("#fPhone").classList.toggle("bad",badP);
     if (badC||badP){ $("#err").hidden=false; $("#err").textContent = badC&&badP ? "Укажите организацию и телефон — без них мы не сможем связаться с вами." : badC ? "Укажите организацию (ООО или ИП)." : "Проверьте телефон: нужно 10 цифр после +7."; const el=badC?$("#fClinic"):$("#fPhone"); el.scrollIntoView({block:"center",behavior:motion()}); setTimeout(()=>el.focus({preventScroll:true}),250); return; }
-    nav("send");
+    sendOrder();
   });
+  async function sendOrder(){
+    const btn=$(".pg-foot .big"), msg=buildMessage();
+    btn.disabled=true; btn.textContent="Отправляем заявку…";
+    let ok=false;
+    try{
+      const ac=new AbortController(), t=setTimeout(()=>ac.abort(),15000);
+      const r=await fetch(ORDER_API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({region:RK,text:msg,website:""}),signal:ac.signal});
+      clearTimeout(t); const j=await r.json().catch(()=>null); ok = r.ok && j && j.ok===true;
+    }catch(e){ ok=false; }
+    if (ok){ lastSent={msg,phone:form.phone}; cart=[]; form.comment=""; save(); renderBar(); nav("sent",{replace:true}); }
+    else { sendFailed=true; btn.disabled=false; btn.textContent="Отправить заявку"; nav("send"); }
+  }
 }
 
 function natPhone(v){ v=String(v||"").trim(); let d=digits(v); if(v.startsWith("+7")||/^[78]$/.test(d)||(/^[78]/.test(d)&&d.length>10)) d=d.slice(1); if(d.length>10&&/^[78]/.test(d)) d=d.slice(1); return d.slice(0,10); }
@@ -1209,6 +1223,21 @@ function buildMessage(){
   o.push(`Телефон: ${form.phone.trim()}`,"","Позиции:",...lines,"",`Итого: ${rub(cartSum())}`);
   if (form.comment.trim()) o.push("",`Комментарий: ${form.comment.trim()}`);
   return o.join("\n");
+}
+let lastSent=null, sendFailed=false;
+function openSent(){
+  gridFn = null;
+  page({title:"Заявка отправлена", cartBtn:false, showBar:false, body:`
+    <div class="ok-ic">${I.check}</div>
+    <h2 style="margin-top:14px">Заявка отправлена</h2>
+    <p class="lead">Мы получили её в офисе Dental Market (${esc(RG.name)}) и свяжемся с вами${lastSent.phone?` по номеру <b class="num">${esc(lastSent.phone)}</b>`:""}, чтобы уточнить наличие, сроки и условия поставки.</p>
+    ${INBOX.phone?`<p class="hint" style="margin-top:10px">Если вопрос срочный, позвоните в офис: <a href="tel:+${digits(INBOX.phone)}" style="color:var(--accent);font-weight:600">${esc(INBOX.phone)}</a></p>`:""}
+    <button class="big" type="button" id="toHome">Вернуться в каталог</button>
+    <div class="lbl">Что мы получили</div>
+    <pre class="msg" id="msg">${esc(lastSent.msg)}</pre>
+    <button class="ghost" type="button" id="cp">Скопировать текст заявки</button>`});
+  $("#toHome").onclick=()=>goHome();
+  $("#cp").onclick=e=>copyText(lastSent.msg,e.currentTarget);
 }
 async function copyText(t,btn){
   try{ await navigator.clipboard.writeText(t); if(btn) btn.textContent="Скопировано ✓"; return true; }
@@ -1224,7 +1253,7 @@ function openSend(){
   const direct = INBOX.max || wa || tg;
   const who = M && M.phone ? `менеджеру ${esc(M.name)} (${esc(M.phone)})` : "";
   page({title:"Отправка заявки", cartBtn:false, showBar:false, body:`
-    <div class="warn" role="status"><b>Заявка ещё не отправлена</b><span>Каталог только собирает текст заявки. Чтобы мы её получили, отправьте этот текст в офис Dental Market (${esc(RG.name)}).</span></div>
+    <div class="warn" role="status"><b>${sendFailed?"Не получилось отправить заявку автоматически":"Заявка ещё не отправлена"}</b><span>${sendFailed?"Возможно, пропал интернет или сервис временно недоступен. Заявка не потеряна: отправьте её в офис Dental Market ("+esc(RG.name)+") одним из способов ниже или вернитесь в корзину и попробуйте ещё раз.":"Чтобы мы её получили, отправьте этот текст в офис Dental Market ("+esc(RG.name)+")."}</span></div>
     <h2 style="margin-top:20px">Как отправить</h2>
     <ol class="how" style="margin-top:12px">
       ${INBOX.max?`<li><span>Нажмите «Открыть чат офиса в MAX». Сразу откроется чат офиса Dental Market, текст заявки уже скопирован.</span></li>
