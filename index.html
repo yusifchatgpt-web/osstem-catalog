@@ -551,7 +551,7 @@ html.rgp-open,html.rgp-open body{overflow:hidden}
 
   <footer class="home-foot">
     <div class="row"><b>Dental Market</b><span>официальный дилер Osstem Implant</span></div>
-    <div class="row"><span class="num" id="footTel"></span><a href="https://dm-osstem.ru" target="_blank" rel="noopener">dm-osstem.ru</a><button type="button" data-go="help" style="color:var(--ink-2);text-decoration:underline">Контакты и справка</button><a href="policy.html">Политика обработки персональных данных</a></div>
+    <div class="row"><span class="num" id="footTel"></span><a href="https://dm-osstem.ru" target="_blank" rel="noopener">dm-osstem.ru</a><button type="button" data-go="help" style="color:var(--ink-2);text-decoration:underline">Контакты и справка</button><a href="policy.html">Политика обработки персональных данных</a><a href="consent.html">Согласие на обработку персональных данных</a></div>
     <p class="legal">Продукция профессионального назначения, предназначена для использования в стоматологических медицинских организациях квалифицированным медицинским персоналом. Цены по прайс-листу Osstem Implant, версия 03/2026, итоговая стоимость уточняется при оформлении заказа.</p>
   </footer>
 </div>
@@ -625,17 +625,13 @@ html.rgp-open,html.rgp-open body{overflow:hidden}
         <div class="docs" id="docs"></div>
       </div>
     </div>
-    <div class="foot"><b>Dental Market</b><span>официальный дилер Osstem Implant</span><a class="mono" href="tel:+79198890222">+7 (919) 889-02-22</a><a href="https://dm-osstem.ru" target="_blank" rel="noopener">dm-osstem.ru</a><a href="policy.html">Политика обработки персональных данных</a></div>
+    <div class="foot"><b>Dental Market</b><span>официальный дилер Osstem Implant</span><a class="mono" href="tel:+79198890222">+7 (919) 889-02-22</a><a href="https://dm-osstem.ru" target="_blank" rel="noopener">dm-osstem.ru</a><a href="policy.html">Политика обработки персональных данных</a><a href="consent.html">Согласие на обработку персональных данных</a></div>
     <p class="legal">Продукция профессионального назначения, предназначена для использования в стоматологических медицинских организациях квалифицированным медицинским персоналом. Цены по прайс-листу Osstem Implant, версия 03/2026, итоговая стоимость уточняется при оформлении заказа.</p>
   </section></template>
 
 <div class="bar gut" id="bar" hidden><button type="button" data-cart><span>Корзина</span><span class="sum"><span class="num" id="barSum"></span><span class="cnt" id="barCnt"></span></span></button></div>
 <div class="pg" id="pg" hidden role="region" aria-live="polite"></div>
 <div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button type="button" id="toastA"></button></div>
-<div class="pdn" id="pdn" hidden role="dialog" aria-live="polite" aria-label="Уведомление о персональных данных"><div class="pdn-in">
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v6c0 4.5-3 7.7-7 9-4-1.3-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
-  <p>Каталог не использует cookies и аналитику. Корзина хранится только на вашем устройстве. Контакты, которые вы укажете в заявке, передаются в офис Dental Market и обрабатываются в соответствии с <a href="policy.html" target="_blank" rel="noopener">политикой обработки персональных данных</a>.</p>
-  <button type="button" id="pdnOk">Понятно</button></div></div>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Фото товара"><div class="lb-top"><b id="lbT"></b><button class="x" type="button" id="lbX" aria-label="Закрыть фото"></button></div><div class="lb-stage" id="lbS"><img id="lbI" alt=""></div><div class="lb-bot"><button type="button" id="lbZ" aria-pressed="false">Увеличить ×2</button></div></div>
 
 <script>
@@ -1327,7 +1323,4 @@ if (NEED_REGION) showRegionPicker();
 try { history.scrollRestoration = "manual"; } catch(e){}
 renderManager(); renderPromos(); renderSystems(); renderBar();
 trail = [curH()]; dir = 0; route();
-(()=>{ let seen=false; try{ seen=localStorage.getItem("osstem-pdn")==="1"; }catch(e){}
-  if (seen || NEED_REGION) return; const p=$("#pdn"); setTimeout(()=>{p.hidden=false;},600);
-  $("#pdnOk").onclick=()=>{ p.hidden=true; try{ localStorage.setItem("osstem-pdn","1"); }catch(e){} }; })();
 </script></body></html>
